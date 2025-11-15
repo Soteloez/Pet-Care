@@ -1,0 +1,77 @@
+@extends('layouts.app')
+
+@section('content')
+<h1 class="text-3xl font-bold mb-6">Catálogo de Productos</h1>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    @foreach($products as $product)
+     <div class="bg-white rounded-2xl shadow-md overflow-hidden border border-gray-100 transition hover:shadow-xl">
+
+    {{-- IMAGEN --}}
+    <div class="relative h-64 w-full overflow-hidden">
+        <img src="{{ $product->image_url ? asset($product->image_url) : 'https://placehold.co/600x400' }}"
+             class="w-full h-full object-cover">
+
+        {{-- FAVORITO --}}
+        <button class="absolute top-3 right-3 bg-white/90 hover:bg-white p-2 rounded-full shadow">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor"
+                 class="w-6 h-6 text-gray-600" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 116.364 6.364L12 21.364l-7.682-7.682a4.5 4.5 0 010-6.364z"/>
+            </svg>
+        </button>
+    </div>
+
+    {{-- CONTENIDO --}}
+    <div class="p-4">
+
+        {{-- CATEGORÍA --}}
+        <span class="inline-block text-xs bg-purple-600 text-white px-3 py-1 rounded-full mb-2">
+            {{ $product->category->name ?? 'Sin categoría' }}
+        </span>
+
+        {{-- NOMBRE --}}
+        <h2 class="text-lg font-semibold text-gray-900">
+            {{ $product->name }}
+        </h2>
+
+        {{-- DESCRIPCIÓN --}}
+        <p class="text-sm text-gray-500">
+            {{ Str::limit($product->description, 60) }}
+        </p>
+
+        {{-- RATING FAKE --}}
+        <div class="flex items-center gap-1 mt-2 text-yellow-500 text-sm">
+            ⭐ 4.5
+        </div>
+
+        {{-- PRECIO --}}
+        <div class="mt-3">
+            @if ($product->sale_price)
+                <span class="text-xl font-bold text-purple-600">${{ $product->sale_price }}</span>
+                <span class="line-through text-gray-400 ml-2">${{ $product->price }}</span>
+            @else
+                <span class="text-xl font-bold text-gray-900">${{ $product->price }}</span>
+            @endif
+        </div>
+
+        {{-- AGREGAR AL CARRITO --}}
+        <div class="mt-4 flex justify-end">
+            <form action="{{ route('cart.add', $product->id) }}" method="POST">
+                @csrf
+                <button class="flex items-center gap-2 px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 shadow">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none"
+                         viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-1.293 1.293a1 1 0 00.707 1.707H17m0 0a2 2 0 110 4 2 2 0 010-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    </svg>
+                    Agregar
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+    @endforeach
+</div>
+@endsection
