@@ -3,15 +3,18 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Models\Product;
+use App\Models\Pet;
 
 class AdminController extends Controller
 {
     public function dashboard()
     {
         return view('admin.dashboard', [
-            'usuariosCount' => 0,
-            'productosCount' => 0,
-            'petsCount' => 0,
+            'usersCount'    => User::count(),
+            'productsCount' => Product::count(),
+            'petsCount'     => Pet::count(),
         ]);
     }
 
@@ -32,6 +35,6 @@ class AdminController extends Controller
 
     public function settings()
     {
-        return view('admin.settings');
+        return view('admin.setting');
     }
 }

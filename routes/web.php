@@ -12,6 +12,10 @@ use App\Http\Controllers\ProfileController;
 // CONTROLADORES USER
 use App\Http\Controllers\User\PetController as UserPetController;
 use App\Http\Controllers\User\OrderController as UserOrderController;
+use App\Http\Controllers\User\VaccineReminderController; // VACUNAS
+
+// ⭐ FAVORITOS
+use App\Http\Controllers\FavoriteController;
 
 // ---------------------
 // CATALOGO & CARRITO
@@ -64,13 +68,31 @@ Route::post('/cart/remove/{product}', [CartController::class, 'remove'])->name('
 
 Route::middleware(['auth'])->group(function () {
 
-    // Perfil
-    Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
-    Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::post('/profile/update', [ProfileController::class, 'update'])->name('profile.update');
+    // PERFIL (dashboard + edición)
+    Route::get('/perfil', [ProfileController::class, 'show'])->name('profile');
+    Route::get('/perfil/editar', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::post('/perfil/actualizar', [ProfileController::class, 'update'])->name('profile.update');
 
-    // Mascotas
+    // Mascotas (CRUD completo)
     Route::resource('my-pets', UserPetController::class);
+
+    // ⭐ RECORDATORIOS DE VACUNAS
+    Route::get('/vaccine-reminders', function () {
+        return redirect()->route('my-pets.index');
+    })->name('vaccine-reminders.index');
+
+    Route::post('/vaccine-reminders', [VaccineReminderController::class, 'store'])
+        ->name('vaccine-reminders.store');
+
+    Route::post('/vaccine-reminders/{reminder}/complete', [VaccineReminderController::class, 'complete'])
+        ->name('vaccine-reminders.complete');
+
+    // ⭐ FAVORITOS (corazones)
+    Route::post('/favoritos/toggle', [FavoriteController::class, 'toggle'])
+        ->name('favorites.toggle');
+
+    Route::get('/favoritos', [FavoriteController::class, 'index'])
+        ->name('favorites.index');
 
     // Checkout — dirección, pago y confirmación
     Route::get('/checkout/address', [UserOrderController::class, 'address'])->name('checkout.address');
@@ -82,7 +104,7 @@ Route::middleware(['auth'])->group(function () {
     // Crear pedido directamente (si lo usas)
     Route::post('/checkout', [UserOrderController::class, 'store'])->name('checkout');
 
-    // Listado de pedidos
+    // Listado de pedidos del usuario
     Route::get('/orders', [UserOrderController::class, 'index'])->name('orders.index');
 });
 
@@ -102,12 +124,10 @@ Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function ()
     Route::resource('products', AdminProductController::class);
     Route::resource('pets', AdminPetController::class);
 
-   
-
     // Pedidos del admin
     Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
-    Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
     Route::post('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.updateStatus');
+    Route::delete('/orders/{order}', [AdminOrderController::class, 'destroy'])->name('orders.destroy');
 });
 
 

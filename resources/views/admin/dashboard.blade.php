@@ -2,26 +2,23 @@
 
 @section('content')
 
-<h1 class="text-4xl font-extrabold mb-10 text-gray-800 tracking-tight">
-    Administrador
-</h1>
+<h1 class="text-3xl font-bold mb-8">Administrador</h1>
 
-<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
 
-    <!-- CARD -->
-    <div class="p-6 bg-white shadow-lg rounded-2xl border border-gray-200 hover:shadow-xl transition">
-        <h2 class="text-gray-600 text-lg font-semibold">Usuarios</h2>
-        <p class="text-5xl font-bold text-blue-600 mt-3">{{ $usuariosCount }}</p>
+    <div class="bg-white p-6 shadow rounded-xl">
+        <h2 class="font-semibold mb-1">Usuarios</h2>
+        <p class="text-4xl font-bold text-blue-600">{{ $usersCount }}</p>
     </div>
 
-    <div class="p-6 bg-white shadow-lg rounded-2xl border border-gray-200 hover:shadow-xl transition">
-        <h2 class="text-gray-600 text-lg font-semibold">Productos</h2>
-        <p class="text-5xl font-bold text-green-600 mt-3">{{ $productosCount }}</p>
+    <div class="bg-white p-6 shadow rounded-xl">
+        <h2 class="font-semibold mb-1">Productos</h2>
+        <p class="text-4xl font-bold text-green-600">{{ $productsCount }}</p>
     </div>
 
-    <div class="p-6 bg-white shadow-lg rounded-2xl border border-gray-200 hover:shadow-xl transition">
-        <h2 class="text-gray-600 text-lg font-semibold">Mascotas</h2>
-        <p class="text-5xl font-bold text-purple-600 mt-3">{{ $petsCount }}</p>
+    <div class="bg-white p-6 shadow rounded-xl">
+        <h2 class="font-semibold mb-1">Mascotas</h2>
+        <p class="text-4xl font-bold text-purple-600">{{ $petsCount }}</p>
     </div>
 
 </div>

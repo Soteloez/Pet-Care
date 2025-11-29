@@ -34,7 +34,6 @@ class OrderController extends Controller
             'zip' => 'nullable|string',
         ]);
 
-    
         if ($data['shipping_method'] === 'store') {
             $data['address'] = null;
             $data['city'] = null;
@@ -71,18 +70,18 @@ class OrderController extends Controller
         $total = array_sum(array_map(fn($i) => $i['price'] * $i['quantity'], $cart));
 
         $order = Order::create([
-            'user_id' => Auth::id(),
+            'user_id'      => Auth::id(),
             'total_amount' => $total,
-            'status' => 'pendiente',
-            'shipping_info' => json_encode($address),
+            'status'       => 'pending', // 🔴 AQUÍ: estado inicial
+            'shipping_info'=> json_encode($address),
         ]);
 
         foreach ($cart as $id => $item) {
             OrderProduct::create([
-                'order_id' => $order->id,
-                'product_id' => $id,
-                'quantity' => $item['quantity'],
-                'price' => $item['price'],
+                'order_id'  => $order->id,
+                'product_id'=> $id,
+                'quantity'  => $item['quantity'],
+                'price'     => $item['price'],
             ]);
         }
 
@@ -92,7 +91,7 @@ class OrderController extends Controller
         return redirect()->route('orders.index')->with('success', 'Pedido realizado correctamente.');
     }
 
-    // 5) LISTA DE PEDIDOS
+    // 5) LISTA DE PEDIDOS DEL USUARIO
     public function index()
     {
         $orders = Order::where('user_id', Auth::id())

@@ -4,29 +4,39 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use Illuminate\Http\Request;
 
 class OrderController extends Controller
 {
+    // LISTA DE TODOS LOS PEDIDOS PARA ADMIN
     public function index()
     {
-        $orders = Order::with('user')->latest()->get();
+        $orders = Order::with(['user', 'products'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
         return view('admin.orders.index', compact('orders'));
     }
 
-    public function show(Order $order)
-    {
-        $order->load('products');
-        return view('admin.orders.show', compact('order'));
-    }
+    // ACTUALIZAR ESTADO DEL PEDIDO
+   
+public function updateStatus(Request $request, $id)
+{
+    // 1. Validar que venga un estado válido
+    $request->validate([
+        'status' => 'required|in:pending,shipping,delivered',
+    ]);
 
-    public function updateStatus(Order $order)
-    {
-        request()->validate([
-            'status' => 'required|in:pending,paid,shipped,delivered,cancelled',
-        ]);
+    // 2. Buscar el pedido
+    $order = Order::findOrFail($id);
 
-        $order->update(['status' => request('status')]);
+    // 3. Actualizar solo el status
+    $order->status = $request->input('status');
+    $order->save();
 
-        return back()->with('success', 'Estado actualizado correctamente.');
-    }
+    // 4. Volver a la lista con mensaje
+    return redirect()
+        ->route('admin.orders.index')
+        ->with('success', 'Estado del pedido actualizado correctamente.');
+}
 }

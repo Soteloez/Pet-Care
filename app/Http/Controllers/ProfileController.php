@@ -4,53 +4,66 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Models\User;
+use App\Models\Pet;
+use App\Models\Order;
+use App\Models\Favorite;
+use App\Models\VaccineReminder;
 
 class ProfileController extends Controller
 {
-   public function show()
-{
-    $user = Auth::user();
+    public function show()
+    {
+        $user = Auth::user();
 
-    return view('profile', [
-        'user' => $user,
-        'petsCount' => 0,
-        'favoritesCount' => 0,
-        'ordersCount' => 0,
-        'vaccinesCount' => 0,
-    ]);
-}
+        // Contadores
+        $petsCount = Pet::where('user_id', $user->id)->count();
+        $favoritesCount = Favorite::where('user_id', $user->id)->count();
+        $ordersCount = Order::where('user_id', $user->id)->count();
+        $pendingVaccinesCount = VaccineReminder::where('user_id', $user->id)
+            ->where('status', 'pending')
+            ->count();
 
-public function edit()
-{
-    return view('profile-edit', ['user' => Auth::user()]);
-}
-public function update(Request $request)
-{
-    $user = User::findOrFail(Auth::id());
+        // Ajusta "total_amount" al nombre real de tu campo total en la tabla orders
+        $totalSpent = Order::where('user_id', $user->id)->sum('total_amount');
 
-    $request->validate([
-        'name'  => 'required|string|max:255',
-        'email' => 'required|email|max:255|unique:users,email,' . $user->id,
-    ]);
+        $completedOrdersCount = Order::where('user_id', $user->id)
+            ->where('status', 'delivered')
+            ->count();
 
-    try {
-        // Asignación manual (seguro)
-        $user->name  = $request->name;
-        $user->email = $request->email;
-
-        // Guardar sin intentar hashear nada
-        $user->save();
-
-        return redirect()->route('profile')->with('success', 'Perfil actualizado correctamente.');
-
-    } catch (\Throwable $e) {
-
-       
-
-        return back()->withErrors([
-            'general' => 'Error al guardar: ' . $e->getMessage(),
+        return view('profile', [
+            'user'                 => $user,
+            'petsCount'            => $petsCount,
+            'favoritesCount'       => $favoritesCount,
+            'ordersCount'          => $ordersCount,
+            'pendingVaccinesCount' => $pendingVaccinesCount,
+            'totalSpent'           => $totalSpent,
+            'completedOrdersCount' => $completedOrdersCount,
         ]);
     }
-}
+
+    public function edit()
+    {
+        $user = Auth::user();
+
+        // 👈 ESTA LÍNEA ES LA QUE GENERA EL ERROR SI NO EXISTE LA VISTA
+        return view('profile_edit', compact('user'));
+    }
+
+    public function update(Request $request)
+    {
+        $user = Auth::user();
+
+        $data = $request->validate([
+            'name'  => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+        ]);
+
+        $user->name  = $data['name'];
+        $user->email = $data['email'];
+        $user->save();
+
+        return redirect()
+            ->route('profile')
+            ->with('status', 'Perfil actualizado correctamente.');
+    }
 }

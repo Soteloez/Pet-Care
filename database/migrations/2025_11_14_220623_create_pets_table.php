@@ -6,30 +6,33 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('pets', function (Blueprint $table) {
             $table->id();
 
-            // Conexión
+            // Dueño de la mascota
             $table->foreignId('user_id')
-                  ->constrained('users') // Se conecta a 'users'
-                  ->onDelete('cascade'); // Si borras al usuario, se borran sus mascotas
+                  ->constrained('users')
+                  ->onDelete('cascade');
 
-            $table->string('name');
-            $table->string('species')->nullable();
-            $table->string('breed')->nullable();
-            $table->date('birth_date')->nullable();
+            $table->string('nombre');
+            $table->string('especie');
+            $table->string('genero')->nullable();
+            $table->string('raza')->nullable();
+
+            $table->date('fecha_nacimiento')->nullable();
+            $table->float('peso')->nullable();
+            $table->string('color')->nullable();
+
+            $table->text('notas')->nullable();
+
+            $table->string('image_url')->nullable(); // FOTO
+
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('pets');

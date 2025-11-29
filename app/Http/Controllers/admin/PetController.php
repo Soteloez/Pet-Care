@@ -25,18 +25,24 @@ class PetController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'user_id'    => 'required|exists:users,id',
-            'name'       => 'required|string|max:255',
-            'species'    => 'required|string|max:255',
-            'breed'      => 'nullable|string|max:255',
-            'birth_date' => 'required|date',
-            'image'      => 'nullable|image|max:2048',
-        ]);
+    'user_id'           => 'required|exists:users,id',
+    'nombre'            => 'required|string|max:255',
+    'especie'           => 'required|string|max:255',
+    'genero'            => 'nullable|string|max:255',
+    'raza'              => 'nullable|string|max:255',
+    'fecha_nacimiento'  => 'required|date',
+    'peso'              => 'nullable|numeric',
+    'color'             => 'nullable|string|max:255',
+    'notas'             => 'nullable|string',
+    'image'             => 'nullable|image|max:2048',
+]);
+
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('pets', 'public');
-            $data['image_url'] = 'storage/' . $path;
-        }
+    $path = $request->file('image')->store('pets', 'public');
+    $data['image_url'] = 'storage/' . $path;
+}
+
 
         Pet::create($data);
 

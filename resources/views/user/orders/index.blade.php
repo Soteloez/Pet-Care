@@ -2,40 +2,81 @@
 
 @section('content')
 
-<h1 class="text-3xl font-bold mb-6">Mis Pedidos</h1>
-
-@foreach($orders as $order)
-<div class="bg-white shadow rounded-xl p-6 mb-6">
-
-    <div class="flex justify-between mb-4">
-        <h2 class="font-bold text-lg">Pedido #{{ $order->id }}</h2>
-        <span class="px-3 py-1 rounded-lg text-white
-            @if($order->status == 'pending') bg-yellow-500
-            @elseif($order->status == 'paid') bg-blue-600
-            @elseif($order->status == 'shipped') bg-purple-600
-            @elseif($order->status == 'delivered') bg-green-600
-            @else bg-red-600 @endif">
-            {{ ucfirst($order->status) }}
-        </span>
+<div class="flex items-center justify-between mb-6">
+    <div>
+        <h1 class="text-2xl font-bold text-slate-900">Mis pedidos</h1>
+        <p class="text-sm text-slate-500">
+            Aquí puedes ver el estado de todas tus compras en PetCare.
+        </p>
     </div>
-
-    @foreach ($order->products as $product)
-    <div class="flex gap-4 mb-4 border-b pb-3">
-        <img src="{{ asset($product->image_url) }}" class="w-20 h-20 rounded object-cover">
-        <div>
-            <p class="font-semibold">{{ $product->name }}</p>
-            <p class="text-gray-500 text-sm">
-                {{ $product->pivot->quantity }} x ${{ $product->pivot->price }}
-            </p>
-        </div>
-    </div>
-    @endforeach
-
-    <p class="text-right font-bold text-xl">
-        Total: ${{ $order->total_amount }}
-    </p>
-
 </div>
-@endforeach
+
+@if($orders->isEmpty())
+    <div class="bg-white rounded-2xl shadow p-6 text-center text-slate-500">
+        Aún no tienes pedidos realizados 🐾
+    </div>
+@else
+    <div class="space-y-4">
+        @foreach($orders as $order)
+            <div class="bg-white rounded-2xl shadow p-5 
+                        flex flex-col md:flex-row md:items-center 
+                        md:justify-between gap-4">
+
+                {{-- ID y fecha --}}
+                <div>
+                    <p class="text-xs uppercase tracking-wide text-slate-400">
+                        Pedido
+                    </p>
+                    <p class="font-semibold text-slate-900">
+                        #{{ $order->id }}
+                    </p>
+                    <p class="text-xs text-slate-400 mt-1">
+                        {{ $order->created_at?->format('d/m/Y H:i') }}
+                    </p>
+                </div>
+
+                {{-- Total --}}
+                <div class="md:text-center">
+                    <p class="text-xs uppercase tracking-wide text-slate-400">
+                        Total
+                    </p>
+                    <p class="font-semibold text-pink-600">
+                        S/. {{ number_format($order->total ?? 0, 2) }}
+                    </p>
+                </div>
+
+                {{-- Estado --}}
+                <div class="md:text-center">
+                    <p class="text-xs uppercase tracking-wide text-slate-400">
+                        Estado
+                    </p>
+
+                    @php
+                        $status = $order->status ?? 'pending';
+
+                        $statusColors = [
+                            'pending'   => 'bg-yellow-100 text-yellow-700',
+                            'shipping'  => 'bg-blue-100 text-blue-700',
+                            'delivered' => 'bg-emerald-100 text-emerald-700',
+                        ];
+
+                        $class = $statusColors[$status] ?? 'bg-slate-100 text-slate-700';
+                        $labels = [
+                            'pending'   => 'Pendiente',
+                            'shipping'  => 'En camino',
+                            'delivered' => 'Entregado',
+                        ];
+                        $label = $labels[$status] ?? ucfirst($status);
+                    @endphp
+
+                    <span class="inline-flex px-3 py-1 rounded-full text-xs font-medium {{ $class }}">
+                        {{ $label }}
+                    </span>
+                </div>
+
+            </div>
+        @endforeach
+    </div>
+@endif
 
 @endsection

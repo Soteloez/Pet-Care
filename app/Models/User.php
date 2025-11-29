@@ -50,9 +50,9 @@ public function getIsAdminAttribute()
 
     // Favoritos
     public function favorites()
-    {
-        return $this->belongsToMany(Product::class, 'favorites');
-    }
+{
+    return $this->hasMany(\App\Models\Favorite::class);
+}
 
 
 }

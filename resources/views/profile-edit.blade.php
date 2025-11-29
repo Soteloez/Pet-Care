@@ -1,59 +1,66 @@
 @extends('layouts.app')
 
+@section('title', 'Editar Perfil')
+
 @section('content')
-<div class="p-6">
+@php
+    $parts = preg_split('/\s+/', trim($user->name));
+    $first = $parts[0] ?? '';
+    $last  = $parts[count($parts) - 1] ?? '';
+    $initials = strtoupper(substr($first, 0, 1) . substr($last, 0, 1));
+@endphp
 
-    <h1 class="text-2xl font-semibold mb-6">Editar Perfil</h1>
+<div class="max-w-3xl mx-auto space-y-6">
 
-    <div class="bg-white p-6 rounded-xl shadow-sm border max-w-xl mx-auto">
-
-        <!-- Avatar -->
-        <div class="flex flex-col items-center mb-6">
-            <div class="w-24 h-24 rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-500
-                        flex items-center justify-center text-white text-3xl font-bold shadow-md">
-                {{ strtoupper(substr($user->name, 0, 1)) }}
+    <div class="bg-gradient-to-r from-pink-500 via-fuchsia-500 to-purple-500 rounded-3xl shadow-sm text-white px-8 py-8 flex flex-col items-center text-center">
+        <div class="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center mb-3 shadow-lg">
+            <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center text-xl font-semibold">
+                {{ $initials }}
             </div>
-
-            <p class="mt-3 text-gray-600 text-sm">{{ $user->email }}</p>
         </div>
+        <p class="text-sm text-white/80 mb-1">Editando tu cuenta</p>
+        <h1 class="text-xl font-semibold mb-1">{{ $user->name }}</h1>
+        <p class="text-xs text-white/80">{{ $user->email }}</p>
+    </div>
 
-        @if(session('success'))
-            <div class="bg-green-100 text-green-700 p-3 rounded-md mb-4">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        <form action="{{ route('profile.update') }}" method="POST">
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-6">
+        <form action="{{ route('profile.update') }}" method="POST" class="space-y-5">
             @csrf
 
-            <!-- Nombre -->
-            <div class="mb-4">
-                <label class="block text-sm font-medium text-gray-600 mb-1">Nombre</label>
-                <input type="text" name="name"
-                       class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-pink-400 outline-none"
-                       value="{{ old('name', $user->name) }}" required>
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">
+                    Nombre completo
+                </label>
+                <input type="text"
+                       name="name"
+                       value="{{ old('name', $user->name) }}"
+                       class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm
+                              focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-pink-500">
             </div>
 
-            <!-- Email -->
-            <div class="mb-4">
-                <label class="block text-sm font-medium text-gray-600 mb-1">Correo</label>
-                <input type="email" name="email"
-                       class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-pink-400 outline-none"
-                       value="{{ old('email', $user->email) }}" required>
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">
+                    Correo electrónico
+                </label>
+                <input type="email"
+                       name="email"
+                       value="{{ old('email', $user->email) }}"
+                       class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm
+                              focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-pink-500">
             </div>
 
-            <!-- Botones -->
-            <div class="flex justify-between mt-6">
+            <div class="flex items-center justify-between pt-4 border-t border-slate-100 mt-2">
                 <a href="{{ route('profile') }}"
-                   class="px-4 py-2 border rounded-lg hover:bg-gray-100 text-gray-600">
+                   class="text-sm text-slate-500 hover:text-slate-700">
                     Cancelar
                 </a>
 
-                <button class="px-6 py-2 bg-pink-500 hover:bg-pink-600 text-white rounded-lg shadow">
-                    Guardar Cambios
+                <button type="submit"
+                        class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-pink-600
+                               text-white text-sm font-semibold shadow-md hover:bg-pink-700">
+                    Guardar cambios
                 </button>
             </div>
-
         </form>
     </div>
 
