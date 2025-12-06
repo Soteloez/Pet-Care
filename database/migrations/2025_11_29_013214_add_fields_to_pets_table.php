@@ -12,10 +12,18 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('pets', function (Blueprint $table) {
-            // 👇 Campos nuevos DESPUÉS de birth_date
-            $table->decimal('weight', 5, 2)->nullable()->after('birth_date'); // Peso en kg
-            $table->string('color')->nullable()->after('weight');             // Color
-            $table->text('notes')->nullable()->after('color');               // Notas
+
+            // Género (Macho / Hembra)
+            $table->string('gender')->nullable()->after('birth_date');
+
+            // Peso en kg
+            $table->decimal('weight', 5, 2)->nullable()->after('gender');
+
+            // Color
+            $table->string('color')->nullable()->after('weight');
+
+            // Notas adicionales
+            $table->text('notes')->nullable()->after('color');
         });
     }
 
@@ -25,7 +33,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('pets', function (Blueprint $table) {
-            $table->dropColumn(['weight', 'color', 'notes']);
+            $table->dropColumn(['gender', 'weight', 'color', 'notes']);
         });
     }
 };

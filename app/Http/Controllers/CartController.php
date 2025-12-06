@@ -7,9 +7,7 @@ use Illuminate\Http\Request;
 
 class CartController extends Controller
 {
-    // =============================
-    // MOSTRAR CARRITO
-    // =============================
+ 
     public function index()
     {
         $cart = session()->get('cart', []);
@@ -19,9 +17,6 @@ class CartController extends Controller
         return view('user.cart.index', compact('cart', 'total'));
     }
 
-    // =============================
-    // AGREGAR PRODUCTO AL CARRITO
-    // =============================
     public function add(Request $request, Product $product)
     {
         $cart = session()->get('cart', []);

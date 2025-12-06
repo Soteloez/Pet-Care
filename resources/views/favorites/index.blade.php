@@ -1,45 +1,113 @@
 @extends('layouts.app')
 
-@section('title', 'Mis Favoritos')
-
 @section('content')
-    <h1 class="text-3xl font-bold mb-6">Mis Favoritos ❤️</h1>
 
-    @if($favorites->isEmpty())
-        <div class="bg-white p-10 rounded-2xl shadow text-center text-gray-500">
-            Aún no tienes productos en favoritos.
+<div class="mb-10">
+    <h1 class="text-3xl font-bold text-slate-900 flex items-center gap-2">
+        Mis Favoritos ❤️
+    </h1>
+</div>
+
+{{-- SI NO HAY FAVORITOS --}}
+@if ($favorites->isEmpty())
+    <div class="bg-white rounded-2xl shadow p-10 text-center">
+
+        <div class="flex justify-center mb-6">
+            <div class="w-24 h-24 rounded-full bg-pink-100 flex items-center justify-center text-5xl text-pink-500">
+                💗
+            </div>
         </div>
-    @else
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            @foreach($favorites as $fav)
-                @php $product = $fav->product; @endphp
 
-                <div class="bg-white rounded-2xl shadow overflow-hidden border">
-                    <img src="{{ asset($product->image_url) }}"
-                         class="h-48 w-full object-cover">
+        <h2 class="text-2xl font-bold text-slate-800 mb-2">
+            Aún no tienes productos en favoritos
+        </h2>
 
-                    <div class="p-4">
-                        <h3 class="text-lg font-semibold text-gray-900">
-                            {{ $product->name }}
-                        </h3>
+        <p class="text-slate-500 mb-6">
+            Guarda productos que te gustan para verlos más tarde.
+        </p>
 
-                        <p class="text-sm text-gray-500 mb-3">
-                            {{ Str::limit($product->description, 70) }}
-                        </p>
+        <a href="{{ route('catalog') }}"
+           class="inline-block bg-pink-600 hover:bg-pink-700 text-white text-lg font-semibold px-8 py-3 rounded-xl shadow transition">
+            Ir al catálogo
+        </a>
 
-                        <p class="text-xl font-bold text-pink-600 mb-3">
-                            ${{ number_format($product->price, 2) }}
-                        </p>
+    </div>
+@endif
 
-                        <form action="{{ route('cart.add', $product->id) }}" method="POST">
-                            @csrf
-                            <button class="w-full py-2 bg-pink-600 text-white rounded-xl hover:bg-pink-700">
-                                🛒 Agregar al carrito
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            @endforeach
+{{-- LISTA DE FAVORITOS --}}
+@if (!$favorites->isEmpty())
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+    @foreach ($favorites as $favorite)
+        @php
+            $product = $favorite->product ?? null;
+        @endphp
+
+        @if (!$product)
+            @continue
+        @endif
+
+        <div class="bg-white p-5 rounded-2xl shadow hover:shadow-lg transition flex flex-col">
+
+            {{-- Imagen --}}
+            <img src="{{ $product->image_url ? asset($product->image_url) : 'https://placehold.co/600x400' }}"
+                 class="w-full h-64 object-cover rounded-xl mb-4 border">
+
+            {{-- Título --}}
+            <h2 class="font-bold text-lg text-slate-900 mb-1">
+                {{ $product->name }}
+            </h2>
+
+            {{-- Descripción corta --}}
+            <p class="text-sm text-gray-500 mb-2">
+                {{ \Illuminate\Support\Str::limit($product->description, 70) }}
+            </p>
+
+            {{-- Precio + Oferta --}}
+            <div class="mb-2">
+                @if ($product->sale_price)
+                    <span class="text-xl font-bold text-purple-600">
+                        ${{ number_format($product->sale_price, 2) }}
+                    </span>
+                    <span class="line-through text-gray-400 ml-2 text-sm">
+                        ${{ number_format($product->price, 2) }}
+                    </span>
+                @else
+                    <span class="text-xl font-bold text-pink-600">
+                        ${{ number_format($product->price, 2) }}
+                    </span>
+                @endif
+            </div>
+
+            {{-- Botones --}}
+            <div class="mt-auto pt-4 flex items-center justify-between">
+
+                {{-- Ver en catálogo (filtra por categoría si tiene) --}}
+                <a
+                    href="{{ $product->main_category
+                            ? route('catalog', ['main' => $product->main_category])
+                            : route('catalog') }}"
+                    class="text-sm px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white">
+                    Ver en catálogo
+                </a>
+
+                {{-- Quitar de favoritos --}}
+                <form action="{{ route('favorites.remove', $product->id) }}" method="POST">
+                    @csrf
+                    <button
+                        class="text-red-500 hover:text-red-700 text-2xl transition transform hover:scale-125"
+                        title="Quitar de favoritos">
+                        💔
+                    </button>
+                </form>
+
+            </div>
         </div>
-    @endif
+    @endforeach
+
+</div>
+
+@endif
+
 @endsection

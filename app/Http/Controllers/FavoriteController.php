@@ -3,48 +3,65 @@
 namespace App\Http\Controllers;
 
 use App\Models\Favorite;
+use App\Models\Product;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class FavoriteController extends Controller
 {
-    // LISTA DE FAVORITOS
+    /**
+     * Listar favoritos del usuario.
+     */
     public function index()
     {
         $favorites = Favorite::with('product')
-            ->where('user_id', Auth::id())
-            ->latest()
+            ->where('user_id', auth()->id())
             ->get();
 
         return view('favorites.index', compact('favorites'));
     }
 
-    // AGREGAR / QUITAR FAVORITO PERO SIN REDIRIGIR
+    /**
+     * Agregar / quitar (toggle) favorito desde el corazón del catálogo.
+     */
     public function toggle(Request $request)
     {
-        $request->validate([
+        $data = $request->validate([
             'product_id' => 'required|exists:products,id',
         ]);
 
-        $userId    = Auth::id();
-        $productId = $request->product_id;
+        $favorite = Favorite::where('user_id', auth()->id())
+            ->where('product_id', $data['product_id'])
+            ->first();
 
-        $favorite = Favorite::where('user_id', $userId)
+        if ($favorite) {
+            // Si ya existe, lo quitamos
+            $favorite->delete();
+        } else {
+            // Si no existe, lo creamos
+            Favorite::create([
+                'user_id'    => auth()->id(),
+                'product_id' => $data['product_id'],
+            ]);
+        }
+
+        return back();
+    }
+
+    /**
+     * Eliminar un producto de la lista de favoritos.
+     */
+    public function remove($productId)
+    {
+        $favorite = Favorite::where('user_id', auth()->id())
             ->where('product_id', $productId)
             ->first();
 
         if ($favorite) {
-            // Si ya está, se elimina
             $favorite->delete();
-        } else {
-            // Si no está, se agrega
-            Favorite::create([
-                'user_id'    => $userId,
-                'product_id' => $productId,
-            ]);
         }
 
-        // 👈 IMPORTANTE: NO REDIRIGE A FAVORITOS
-        return back();
+        return redirect()
+            ->route('favorites.index')
+            ->with('success', 'Producto eliminado de favoritos.');
     }
 }

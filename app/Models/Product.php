@@ -18,15 +18,22 @@ class Product extends Model
     /**
      * Los campos que SÍ se pueden llenar masivamente.
      */
-    protected $fillable = [
-        'name',
-        'description',
-        'price',
-        'sale_price',
-        'stock',
-        'image_url',
-        'category_id',
-    ];
+   protected $fillable = [
+    'name',
+    'description',
+    'price',
+    'sale_price',
+    'stock',
+    'image_url',
+
+    // filtros
+    'main_category',   // comida, juguetes, accesorios, higiene
+    'animal',          // perro, gato, otros
+    'edad',            // si la usas
+    'peso',            // si la usas
+    'size',            // S, M, L, XL
+];
+
 
     /**
      * Un Producto pertenece a UNA Categoría.
